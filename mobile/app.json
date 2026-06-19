@@ -1,0 +1,48 @@
+{
+  "expo": {
+    "name": "ParkToken",
+    "slug": "parktoken",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#1d4ed8"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.parktoken.app",
+      "infoPlist": {
+        "NSCameraUsageDescription": "QR 코드 스캔 및 영상 녹화를 위해 카메라 접근이 필요합니다.",
+        "NSLocationWhenInUseUsageDescription": "차량 이동 중 위치 추적을 위해 위치 접근이 필요합니다.",
+        "NSLocationAlwaysUsageDescription": "차량 이동 중 위치 추적을 위해 위치 접근이 필요합니다."
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#1d4ed8"
+      },
+      "package": "com.parktoken.app",
+      "permissions": [
+        "CAMERA",
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION",
+        "RECORD_AUDIO"
+      ]
+    },
+    "plugins": [
+      "expo-router",
+      "expo-camera",
+      [
+        "expo-location",
+        {
+          "locationAlwaysAndWhenInUsePermission": "차량 이동 중 위치 추적을 위해 위치 접근이 필요합니다."
+        }
+      ]
+    ],
+    "scheme": "parktoken"
+  }
+}

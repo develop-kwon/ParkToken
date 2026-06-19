@@ -1,0 +1,12 @@
+{
+  "name": "parktoken",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": ["backend", "admin-web"],
+  "scripts": {
+    "backend": "npm run dev --workspace=backend",
+    "admin": "npm run dev --workspace=admin-web",
+    "db:migrate": "npm run db:migrate --workspace=backend",
+    "install:all": "npm install && cd mobile && npm install"
+  }
+}
