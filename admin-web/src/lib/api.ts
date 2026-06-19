@@ -1,17 +1,18 @@
 import axios from 'axios';
+import { mockAdminApi } from './mockData';
+
+const IS_MOCK = process.env.NEXT_PUBLIC_DEV_MOCK === 'true';
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000';
 
 export const api = axios.create({ baseURL: BASE_URL });
 
-// 요청 인터셉터: JWT 자동 첨부
 api.interceptors.request.use((config) => {
   const token = typeof window !== 'undefined' ? localStorage.getItem('admin_token') : null;
   if (token) config.headers.Authorization = `Bearer ${token}`;
   return config;
 });
 
-// 응답 인터셉터: 401 시 로그인 페이지로
 api.interceptors.response.use(
   (res) => res,
   (err) => {
@@ -23,7 +24,7 @@ api.interceptors.response.use(
   }
 );
 
-export const adminApi = {
+export const adminApi = IS_MOCK ? mockAdminApi : {
   login: (email: string, password: string) =>
     api.post('/api/admin/auth/login', { email, password }),
 
@@ -50,5 +51,20 @@ export const adminApi = {
 
   deleteResident: (id: string) => api.delete(`/api/complex/residents/${id}`),
 
+  updateResident: (id: string, data: { name: string; unit_number: string }) =>
+    api.patch(`/api/complex/residents/${id}`, data),
+
+  updateVehicle: (vehicleId: string, data: { plate_number: string; vehicle_model: string }) =>
+    api.patch(`/api/complex/vehicles/${vehicleId}`, data),
+
+  updatePenaltyStatus: (id: string, status: string) =>
+    api.patch(`/api/complex/penalties/${id}/status`, { status }),
+
   getStats: () => api.get('/api/complex/stats'),
+
+  getMovements: (params?: { page?: number; status?: string; date?: string }) =>
+    api.get('/api/complex/movements', { params }),
+
+  getPenalties: (params?: { page?: number; status?: string }) =>
+    api.get('/api/complex/penalties', { params }),
 };

@@ -1,7 +1,10 @@
 import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { IS_MOCK, mockAuthApi, mockVehicleApi, mockTokenApi, mockMovementApi } from './mockData';
 
-const BASE_URL = 'http://localhost:4000'; // 개발용, 실제는 환경변수로
+export { IS_MOCK };
+
+const BASE_URL = 'http://localhost:4000';
 
 export const api = axios.create({ baseURL: BASE_URL });
 
@@ -21,7 +24,7 @@ api.interceptors.response.use(
   }
 );
 
-export const authApi = {
+export const authApi = IS_MOCK ? mockAuthApi : {
   register: (data: {
     name: string; email: string; password: string; phone: string;
     unit_number?: string; complex_id?: string;
@@ -39,11 +42,12 @@ export const authApi = {
     api.patch('/api/auth/location-consent', { consent }),
 };
 
-export const vehicleApi = {
+export const vehicleApi = IS_MOCK ? mockVehicleApi : {
   getVehicles: () => api.get('/api/vehicles'),
 
   addVehicle: (data: {
     plate_number: string; vehicle_model: string; manufacturer: string;
+    connected_car_account?: string; connected_car_password?: string;
   }) => api.post('/api/vehicles', data),
 
   issueQr: (vehicleId: string) =>
@@ -59,7 +63,7 @@ export const vehicleApi = {
     api.get(`/api/vehicles/${vehicleId}/movements`, { params: { page } }),
 };
 
-export const tokenApi = {
+export const tokenApi = IS_MOCK ? mockTokenApi : {
   requestToken: (data: {
     vehicle_id: string; qr_id: string; code_hash: string; lat: number; lng: number;
   }) => api.post('/api/tokens/request', data),
@@ -74,7 +78,7 @@ export const tokenApi = {
     api.post(`/api/tokens/${tokenId}/use`, { lat, lng }),
 };
 
-export const movementApi = {
+export const movementApi = IS_MOCK ? mockMovementApi : {
   sendGps: (sessionId: string, lat: number, lng: number) =>
     api.post(`/api/movements/${sessionId}/gps`, { lat, lng }),
 

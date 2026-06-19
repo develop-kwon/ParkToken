@@ -88,11 +88,6 @@ export default function HomeScreen({ navigation }: any) {
     );
   };
 
-  const logout = async () => {
-    await AsyncStorage.multiRemove(['auth_token', 'user']);
-    navigation.replace('Auth');
-  };
-
   return (
     <ScrollView
       style={styles.container}
@@ -104,8 +99,8 @@ export default function HomeScreen({ navigation }: any) {
           <Text style={styles.greeting}>안녕하세요, {user?.name}님</Text>
           <Text style={styles.subtitle}>내 차량 현황</Text>
         </View>
-        <TouchableOpacity onPress={logout}>
-          <Text style={styles.logoutText}>로그아웃</Text>
+        <TouchableOpacity onPress={() => navigation.navigate('Settings')}>
+          <Text style={styles.logoutText}>설정</Text>
         </TouchableOpacity>
       </View>
 
