@@ -10,7 +10,7 @@ const mockUser = {
   complex_id: 'complex-1',
 };
 
-const mockVehicles = [
+const mockVehicles: any[] = [
   {
     id: 'v-1',
     plate_number: '12가 3456',
@@ -18,7 +18,9 @@ const mockVehicles = [
     manufacturer: '현대',
     qr_active: true,
     qr_id: 'qr-001',
-    token_permission: 'same_complex',
+    token_permission: 'member_auto',
+    auto_approve_start: '07:00',
+    auto_approve_end: '22:00',
   },
   {
     id: 'v-2',
@@ -27,15 +29,17 @@ const mockVehicles = [
     manufacturer: '기아',
     qr_active: false,
     qr_id: null,
-    token_permission: 'members_only',
+    token_permission: 'manual',
+    auto_approve_start: null,
+    auto_approve_end: null,
   },
 ];
 
-const mockMovements = [
-  { id: 'mv-1', vehicle_id: 'v-1', requester_name: '이입주', plate_number: '12가 3456', vehicle_model: '아반떼', status: 'completed', started_at: '2026-06-19T09:12:00Z', completed_at: '2026-06-19T09:15:30Z', elapsed_seconds: 210, is_overtime: false, boundary_breach: false },
-  { id: 'mv-2', vehicle_id: 'v-1', requester_name: '박입주', plate_number: '12가 3456', vehicle_model: '아반떼', status: 'completed', started_at: '2026-06-19T14:00:00Z', completed_at: '2026-06-19T14:09:20Z', elapsed_seconds: 560, is_overtime: true,  boundary_breach: false },
-  { id: 'mv-3', vehicle_id: 'v-1', requester_name: '최입주', plate_number: '12가 3456', vehicle_model: '아반떼', status: 'timed_out',  started_at: '2026-06-18T11:00:00Z', completed_at: '2026-06-18T11:09:15Z', elapsed_seconds: 555, is_overtime: true,  boundary_breach: false },
-  { id: 'mv-4', vehicle_id: 'v-1', requester_name: '정입주', plate_number: '12가 3456', vehicle_model: '아반떼', status: 'boundary_breach', started_at: '2026-06-17T15:30:00Z', completed_at: null, elapsed_seconds: 180, is_overtime: false, boundary_breach: true },
+const mockMovements: any[] = [
+  { id: 'mv-1', vehicle_id: 'v-1', requester_name: '이입주', plate_number: '12가 3456', vehicle_model: '아반떼', status: 'completed',       token_issued_at: '2026-06-19T09:10:00Z', started_at: '2026-06-19T09:12:00Z', completed_at: '2026-06-19T09:15:30Z', is_overtime: false, boundary_breach: false, incident_video_url: null },
+  { id: 'mv-2', vehicle_id: 'v-1', requester_name: '박입주', plate_number: '12가 3456', vehicle_model: '아반떼', status: 'completed',       token_issued_at: '2026-06-19T13:58:00Z', started_at: '2026-06-19T14:00:00Z', completed_at: '2026-06-19T14:09:20Z', is_overtime: true,  boundary_breach: false, incident_video_url: null },
+  { id: 'mv-3', vehicle_id: 'v-1', requester_name: '최입주', plate_number: '12가 3456', vehicle_model: '아반떼', status: 'timed_out',       token_issued_at: '2026-06-18T10:58:00Z', started_at: '2026-06-18T11:00:00Z', completed_at: '2026-06-18T11:09:15Z', is_overtime: true,  boundary_breach: false, incident_video_url: null },
+  { id: 'mv-4', vehicle_id: 'v-1', requester_name: '정입주', plate_number: '12가 3456', vehicle_model: '아반떼', status: 'boundary_breach', token_issued_at: '2026-06-17T15:28:00Z', started_at: '2026-06-17T15:30:00Z', completed_at: null,                        is_overtime: false, boundary_breach: true,  incident_video_url: null },
 ];
 
 export const mockAuthApi = {
@@ -61,7 +65,7 @@ export const mockVehicleApi = {
 
   addVehicle: async (data: any) => {
     await delay(500);
-    const v = { id: `v-new-${Date.now()}`, ...data, qr_active: false, qr_id: null, token_permission: 'same_complex' };
+    const v = { id: `v-new-${Date.now()}`, ...data, qr_active: false, qr_id: null, token_permission: 'manual', auto_approve_start: null, auto_approve_end: null };
     mockVehicles.push(v);
     return { data: v };
   },
@@ -80,10 +84,10 @@ export const mockVehicleApi = {
     return { data: {} };
   },
 
-  setPermission: async (vehicleId: string, permission: string) => {
+  setPermission: async (vehicleId: string, permission: string, start: string | null = null, end: string | null = null) => {
     await delay(300);
     const v = mockVehicles.find((v) => v.id === vehicleId);
-    if (v) v.token_permission = permission;
+    if (v) { v.token_permission = permission; v.auto_approve_start = start; v.auto_approve_end = end; }
     return { data: {} };
   },
 
@@ -91,6 +95,13 @@ export const mockVehicleApi = {
     await delay();
     const list = mockMovements.filter((m) => m.vehicle_id === vehicleId);
     return { data: { movements: list, total: list.length } };
+  },
+
+  uploadIncidentVideo: async (movementId: string, videoUri: string) => {
+    await delay(800);
+    const m = mockMovements.find((m) => m.id === movementId);
+    if (m) m.incident_video_url = videoUri;
+    return { data: { incident_video_url: videoUri } };
   },
 };
 

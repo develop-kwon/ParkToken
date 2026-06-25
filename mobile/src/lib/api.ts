@@ -56,11 +56,19 @@ export const vehicleApi = IS_MOCK ? mockVehicleApi : {
   setQrActive: (vehicleId: string, active: boolean) =>
     api.patch(`/api/vehicles/${vehicleId}/qr-active`, { active }),
 
-  setPermission: (vehicleId: string, permission: string) =>
-    api.patch(`/api/vehicles/${vehicleId}/permission`, { permission }),
+  setPermission: (vehicleId: string, permission: string, start: string | null = null, end: string | null = null) =>
+    api.patch(`/api/vehicles/${vehicleId}/permission`, { permission, auto_approve_start: start, auto_approve_end: end }),
 
   getMovements: (vehicleId: string, page = 1) =>
     api.get(`/api/vehicles/${vehicleId}/movements`, { params: { page } }),
+
+  uploadIncidentVideo: (movementId: string, videoUri: string) => {
+    const form = new FormData();
+    form.append('video', { uri: videoUri, type: 'video/mp4', name: 'incident.mp4' } as any);
+    return api.post(`/api/movements/${movementId}/incident-video`, form, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+  },
 };
 
 export const tokenApi = IS_MOCK ? mockTokenApi : {

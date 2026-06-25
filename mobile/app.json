@@ -40,6 +40,13 @@
         {
           "locationAlwaysAndWhenInUsePermission": "차량 이동 중 위치 추적을 위해 위치 접근이 필요합니다."
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "사고 접수를 위해 사진/영상 라이브러리 접근이 필요합니다.",
+          "cameraPermission": "사고 접수를 위해 카메라 접근이 필요합니다."
+        }
       ]
     ],
     "scheme": "parktoken"
