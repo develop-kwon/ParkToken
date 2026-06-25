@@ -11,6 +11,7 @@ interface Complex {
   manager_name: string;
   manager_email: string;
   is_active: boolean;
+  movement_time_limit: number;
   boundary: object | null;
 }
 
@@ -25,12 +26,15 @@ export default function ComplexPage() {
   const [message, setMessage] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
   const [geojson, setGeojson] = useState<GeoJsonInput>({ raw: '', error: '' });
   const [uploading, setUploading] = useState(false);
+  const [timeLimit, setTimeLimit] = useState(5);
+  const [timeLimitSaving, setTimeLimitSaving] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     adminApi.getComplex()
       .then((res) => {
         setComplex(res.data);
+        setTimeLimit(res.data.movement_time_limit ?? 5);
         if (res.data.boundary) {
           setGeojson({ raw: JSON.stringify(res.data.boundary, null, 2), error: '' });
         }
@@ -149,6 +153,55 @@ export default function ComplexPage() {
             </div>
           </div>
         )}
+
+        {/* 이동 제한 시간 설정 */}
+        <div className="bg-white rounded-xl shadow-sm p-6 mb-6">
+          <h3 className="font-semibold text-gray-900 mb-1">이동 제한 시간</h3>
+          <p className="text-sm text-gray-500 mb-4">요청자가 차량을 이동할 수 있는 최대 시간입니다. 초과 시 패널티가 부과됩니다.</p>
+          <div className="flex items-center gap-3">
+            {[3, 5, 7, 10].map((min) => (
+              <button
+                key={min}
+                onClick={() => setTimeLimit(min)}
+                className={`px-4 py-2 rounded-lg text-sm font-medium border transition
+                  ${timeLimit === min
+                    ? 'bg-indigo-600 text-white border-indigo-600'
+                    : 'bg-white text-slate-600 border-slate-200 hover:border-indigo-400'
+                  }`}
+              >
+                {min}분
+              </button>
+            ))}
+            <div className="flex items-center gap-2 ml-2">
+              <input
+                type="number"
+                min={1}
+                max={60}
+                value={timeLimit}
+                onChange={(e) => setTimeLimit(Number(e.target.value))}
+                className="w-20 border border-slate-200 rounded-lg px-3 py-2 text-sm text-center focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+              <span className="text-sm text-slate-500">분 직접 입력</span>
+            </div>
+            <button
+              onClick={async () => {
+                setTimeLimitSaving(true);
+                try {
+                  await adminApi.updateTimeLimit(timeLimit);
+                  setMessage({ text: `이동 제한 시간이 ${timeLimit}분으로 저장되었습니다.`, type: 'success' });
+                } catch {
+                  setMessage({ text: '저장에 실패했습니다.', type: 'error' });
+                } finally {
+                  setTimeLimitSaving(false);
+                }
+              }}
+              disabled={timeLimitSaving}
+              className="ml-auto bg-indigo-600 text-white px-5 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 disabled:opacity-50 transition"
+            >
+              {timeLimitSaving ? '저장 중...' : '저장'}
+            </button>
+          </div>
+        </div>
 
         {/* 주차장 경계 등록 */}
         <div className="bg-white rounded-xl shadow-sm p-6">

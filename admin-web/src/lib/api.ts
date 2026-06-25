@@ -67,4 +67,16 @@ export const adminApi = IS_MOCK ? mockAdminApi : {
 
   getPenalties: (params?: { page?: number; status?: string }) =>
     api.get('/api/complex/penalties', { params }),
+
+  updateTimeLimit: (minutes: number) =>
+    api.patch('/api/complex/settings', { movement_time_limit: minutes }),
+
+  getIncidents: (params?: { page?: number; status?: string }) =>
+    api.get('/api/complex/incidents', { params }),
+
+  updateIncidentStatus: (id: string, status: string) =>
+    api.patch(`/api/complex/incidents/${id}/status`, { status }),
+
+  getPoints: (params?: { page?: number; status?: string }) =>
+    api.get('/api/complex/points', { params }),
 };

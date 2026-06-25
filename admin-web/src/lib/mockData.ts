@@ -6,6 +6,7 @@ export const mockComplex = {
   manager_name: '홍길동',
   manager_email: 'admin@test.com',
   is_active: true,
+  movement_time_limit: 5,
   boundary: {
     type: 'Polygon',
     coordinates: [[[127.0276, 37.4979],[127.0286, 37.4979],[127.0286, 37.4989],[127.0276, 37.4989],[127.0276, 37.4979]]],
@@ -64,6 +65,21 @@ export const mockPenalties = [
   { id: 'pen-2', requester_name: '정입주', unit_number: '103동301호', plate_number: '90마 2345', reason: 'overtime',        overtime_seconds: 230, amount: 0, status: 'pending',        created_at: '2026-06-19T14:30:50Z' },
   { id: 'pen-3', requester_name: '윤입주', unit_number: '101동504호', plate_number: '33아 5678', reason: 'overtime',        overtime_seconds: 255, amount: 0, status: 'unpaid_blocked', created_at: '2026-06-18T11:09:15Z' },
   { id: 'pen-4', requester_name: '박입주', unit_number: '102동201호', plate_number: '56다 7890', reason: 'boundary_breach', overtime_seconds: null, amount: 0, status: 'pending',       created_at: '2026-06-19T11:30:00Z' },
+];
+
+/* ── 사고 접수 ── */
+export const mockIncidents = [
+  { id: 'inc-1', movement_id: 'mv-2', owner_name: '이입주', owner_unit: '101동502호', requester_name: '이입주', plate_number: '34나 5678', vehicle_model: 'K5', occurred_at: '2026-06-19T10:11:20Z', description: '이동 중 좌측 문콕 발생한 것으로 추정', video_url: 'https://example.com/blackbox/mv-2.mp4', status: 'pending' },
+  { id: 'inc-2', movement_id: 'mv-3', owner_name: '박입주', owner_unit: '102동201호', requester_name: '박입주', plate_number: '56다 7890', vehicle_model: '쏘나타', occurred_at: '2026-06-19T11:30:00Z', description: '경계 이탈 후 후방 범퍼 긁힘', video_url: 'https://example.com/blackbox/mv-3.mp4', status: 'pending' },
+  { id: 'inc-3', movement_id: 'mv-7', owner_name: '조입주', owner_unit: '101동503호', requester_name: '조입주', plate_number: '22사 4567', vehicle_model: '투싼', occurred_at: '2026-06-18T09:13:20Z', description: '주차 후 전면 범퍼 이상 발견', video_url: null, status: 'resolved' },
+];
+
+/* ── 포인트 내역 ── */
+export const mockPoints = [
+  { id: 'pt-1', user_name: '김입주', unit_number: '101동501호', movement_id: 'mv-1', plate_number: '12가 3456', points: 100, reason: '차량 이동 완료', created_at: '2026-06-19T09:15:30Z', status: 'paid' },
+  { id: 'pt-2', user_name: '최입주', unit_number: '102동202호', movement_id: 'mv-4', plate_number: '78라 1234', points: 100, reason: '차량 이동 완료', created_at: '2026-06-19T13:48:00Z', status: 'paid' },
+  { id: 'pt-3', user_name: '조입주', unit_number: '101동503호', movement_id: 'mv-7', plate_number: '22사 4567', points: 100, reason: '차량 이동 완료', created_at: '2026-06-18T09:13:20Z', status: 'held' },
+  { id: 'pt-4', user_name: '이입주', unit_number: '101동502호', movement_id: 'mv-2', plate_number: '34나 5678', points: 100, reason: '차량 이동 완료', created_at: '2026-06-19T10:11:20Z', status: 'cancelled' },
 ];
 
 /* ── 딜레이 유틸 ── */
@@ -134,6 +150,37 @@ export const mockAdminApi = {
     const p = mockPenalties.find((p) => p.id === id);
     if (p) p.status = status;
     return { data: { message: '상태가 변경되었습니다.' } };
+  },
+
+  updateTimeLimit: async (minutes: number) => {
+    await delay(300);
+    mockComplex.movement_time_limit = minutes;
+    return { data: { message: '이동 제한 시간이 저장되었습니다.' } };
+  },
+
+  getIncidents: async (params?: { page?: number; status?: string }) => {
+    await delay();
+    let list = [...mockIncidents];
+    if (params?.status && params.status !== 'all') list = list.filter((i) => i.status === params.status);
+    const page = params?.page || 1;
+    const limit = 10;
+    return { data: { incidents: list.slice((page - 1) * limit, page * limit), total: list.length } };
+  },
+
+  updateIncidentStatus: async (id: string, status: string) => {
+    await delay(300);
+    const inc = mockIncidents.find((i) => i.id === id);
+    if (inc) inc.status = status;
+    return { data: { message: '처리 상태가 변경되었습니다.' } };
+  },
+
+  getPoints: async (params?: { page?: number; status?: string }) => {
+    await delay();
+    let list = [...mockPoints];
+    if (params?.status && params.status !== 'all') list = list.filter((p) => p.status === params.status);
+    const page = params?.page || 1;
+    const limit = 10;
+    return { data: { points: list.slice((page - 1) * limit, page * limit), total: list.length } };
   },
 
   getStats: async () => { await delay(); return { data: mockStats }; },
